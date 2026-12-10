@@ -1,0 +1,7 @@
+# Under the hood of GenAI: notebooks. Tested on Python 3.13 (what Colab runs) in December 2026.
+numpy
+matplotlib
+torch>=2.2
+transformers>=5.23        # the cache argument was renamed in 5.24; uth.py works with both names
+openai==3.51.0            # part 5 of the KV cache notebook only
+jupyterlab

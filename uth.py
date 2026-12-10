@@ -7,6 +7,7 @@ The colours keep their meaning through the whole notebook:
     orange  key     "what can I offer?"      (the name tag)
     purple  value   "what I actually say"    (the content a guest passes on)
     teal    the result, and everything that is taken from the cache
+    grey    work that has to be done
 
 You do not need to read this file to follow the notebook.
 """
@@ -17,6 +18,7 @@ from matplotlib.patches import FancyArrowPatch, Rectangle
 
 Q, K, V, OUT = "#4878d0", "#ee854a", "#956cb4", "#3a9aa8"
 INK, GREY, PALE = "#212121", "#9a9a9a", "#ececec"
+WORK = "#5a5a5a"                 # work that has to be done (dark grey: blue, orange and purple stay reserved for Q, K and V)
 plt.rcParams.update({"figure.dpi": 110, "font.size": 10, "axes.titlesize": 11, "axes.titleweight": "bold"})
 
 
@@ -108,7 +110,8 @@ def _frame(ax, w, h, pad=0.1):
     ax.axis("off")
 
 
-def grid(M, color=OUT, rows=None, cols=None, title=None, fmt="{:.1f}", ax=None, vmax=None, text=True, hatch_mask=None):
+def grid(M, color=OUT, rows=None, cols=None, title=None, fmt="{:.1f}", ax=None, vmax=None, text=True, hatch_mask=None,
+         row_color=INK, col_color=INK):
     """One table of numbers as a coloured grid, with labels for rows and columns."""
     M = np.atleast_2d(np.asarray(M, dtype=float))
     own = ax is None
@@ -116,9 +119,9 @@ def grid(M, color=OUT, rows=None, cols=None, title=None, fmt="{:.1f}", ax=None, 
         _, ax = plt.subplots(figsize=(0.72 * M.shape[1] + 1.6, 0.58 * M.shape[0] + 0.9))
     _cells(ax, M, color, fmt, vmax, text, hatch_mask=hatch_mask)
     for i, r in enumerate(rows or []):
-        ax.text(-0.2, i + 0.5, r, ha="right", va="center")
+        ax.text(-0.2, i + 0.5, r, ha="right", va="center", color=row_color)
     for j, c in enumerate(cols or []):
-        ax.text(j + 0.5, -0.15, c, ha="center", va="bottom", fontsize=8 if len(str(c)) > 6 else 8.5)
+        ax.text(j + 0.5, -0.15, c, ha="center", va="bottom", fontsize=8 if len(str(c)) > 6 else 8.5, color=col_color)
     _frame(ax, M.shape[1], M.shape[0])
     if title:
         ax.set_title(title, color=color if color != OUT else INK, pad=22 if cols else 8)
@@ -161,28 +164,53 @@ def show_match(q, k, who_asks="sat", who_answers="cat"):
 
 
 def show_scores(tokens, S, title="Match scores", fmt="{:.1f}", color=OUT, mask=True, mark_row=None, ax=None, note=True):
-    """Who (row) listens to whom (column). Hatched cells: a guest who has not arrived yet cannot be heard."""
+    """Who (row) listens to whom (column). Hatched cells: a guest who has not arrived yet cannot be heard.
+
+    The names down the side are blue (the guests with their questions), the names along the top are orange
+    (the same guests with their name tags).
+    """
     S = np.asarray(S, float)
     n = len(tokens)
     hm = np.triu(np.ones((n, n), bool), 1) if mask else None
     own = ax is None
     if own:
-        _, ax = plt.subplots(figsize=(0.72 * n + 2.4, 0.55 * n + 1.4))
+        _, ax = plt.subplots(figsize=(0.72 * n + 2.6, 0.55 * n + 1.6))
     vmax = np.abs(np.where(hm, 0, S)).max() if mask else None
-    grid(S, color, tokens, tokens, title, fmt, ax=ax, hatch_mask=hm, vmax=vmax)
+    grid(S, color, tokens, tokens, title, fmt, ax=ax, hatch_mask=hm, vmax=vmax, row_color=Q, col_color=K)
     if mark_row is not None:
         ax.add_patch(Rectangle((0, mark_row), mark_row + 1 if mask else n, 1, fill=False, edgecolor=INK, lw=2.2))
     if note:
-        ax.text(n / 2, n + 0.45, "row = who asks      column = who is heard", ha="center", va="top", color=GREY, fontsize=8.5)
-        ax.set_ylim(n + 1.0, -0.1)
+        ax.text(n / 2 - 1.15, n + 0.4, "row = who asks", ha="right", va="top", color=Q, fontsize=8.5)
+        ax.text(n / 2 - 0.85, n + 0.4, "column = whose name tag is read", ha="left", va="top", color=K, fontsize=8.5)
+        if "%" in fmt:
+            ax.text(n / 2, n + 0.95, "shown in whole percent, so a row can read 99 or 101", ha="center", va="top", color=GREY, fontsize=8)
+        ax.set_ylim(n + (1.5 if "%" in fmt else 1.0), -0.1)
     if own:
         plt.show()
+
+
+def show_row_and_column(tokens, S, who, title=None, fmt="{:.1f}"):
+    """One guest appears twice in the table of match scores: as a row (its question) and as a column (its name tag)."""
+    S = np.asarray(S, float)
+    n = len(tokens)
+    name = tokens[who]
+    fig, ax = plt.subplots(figsize=(0.72 * n + 7.6, 0.55 * n + 2.3))
+    grid(S, OUT, tokens, tokens, None, fmt, ax=ax, row_color=Q, col_color=K)
+    ax.add_patch(Rectangle((0, who), n, 1, fill=False, edgecolor=Q, lw=2.6, zorder=5))
+    ax.add_patch(Rectangle((who, 0), 1, n, fill=False, edgecolor=K, lw=2.6, zorder=6))
+    ax.text(n + 0.35, who + 0.5, f"the ROW of '{name}': the question of '{name}'\nagainst everybody's name tag", ha="left", va="center", color=Q, fontweight="bold", fontsize=9.5)
+    ax.text(who + 0.5, n + 0.3, f"the COLUMN of '{name}': the name tag of '{name}'\nagainst everybody's question", ha="center", va="top", color=K, fontweight="bold", fontsize=9.5)
+    ax.set_xlim(-1.3, n + 7.6)
+    ax.set_ylim(n + 1.5, -0.6)
+    ax.set_title(title or f"'{name}' is in the table twice", color=INK, pad=6, loc="left")
+    plt.show()
 
 
 def show_party(tokens, shares, asker, title=None):
     """The party from one guest's point of view: the thicker the line, the more this guest listens."""
     n = asker + 1
-    fig, ax = plt.subplots(figsize=(1.55 * len(tokens) + 0.6, 2.7))
+    top = max(1.75, 0.7 + 0.35 * asker)                       # the arrows of a late guest arch higher
+    fig, ax = plt.subplots(figsize=(1.55 * len(tokens) + 0.6, 2.7 * (top + 1.0) / 2.75))
     for i, t in enumerate(tokens):
         here = i <= asker
         face = Q if i == asker else (_tint(K, 0.25 + 0.75 * float(shares[i])) if here else "white")
@@ -199,7 +227,7 @@ def show_party(tokens, shares, asker, title=None):
                                      mutation_scale=9 + 10 * s, lw=0.6 + 7 * s, color=_tint(K, 0.35 + 0.65 * s)))
         ax.text(i * 1.6, -0.62, f"{s:.0%}", ha="center", va="top", color=INK, fontsize=9.5, fontweight="bold" if s > 0.3 else "normal")
     ax.set_xlim(-0.8, (len(tokens) - 1) * 1.6 + 0.8)
-    ax.set_ylim(-1.0, 1.75)
+    ax.set_ylim(-1.0, top)
     ax.set_aspect("equal")
     ax.axis("off")
     ax.set_title(title or f"'{tokens[asker]}' shouts its question. How much does it listen to each guest?")
@@ -251,12 +279,12 @@ def show_steps(tokens, cache, start=1):
                 elif cache and i < t - 1:
                     face, edge = _tint(OUT, 0.28), "white"
                 else:
-                    face, edge = K, "white"
+                    face, edge = WORK, "white"
                 ax.add_patch(Rectangle((j, i), 1, 1, facecolor=face, edgecolor=edge, lw=1.0, hatch="///" if (j > i and i < t and j < t) else None))
         new = t if cache else t * (t + 1) // 2
         total += new
         ax.set_title(f"guest {t}: '{tokens[t - 1]}'", fontsize=9.5, fontweight="normal")
-        ax.text(n / 2, n + 0.35, f"{new} new", ha="center", va="top", fontsize=9.5, fontweight="bold", color=K)
+        ax.text(n / 2, n + 0.35, f"{new} to work out", ha="center", va="top", fontsize=9, fontweight="bold", color=WORK)
         ax.set_xlim(-0.1, n + 0.1)
         ax.set_ylim(n + 1.3, -0.1)
         ax.set_aspect("equal")
@@ -272,16 +300,16 @@ def show_work(n=200):
     steps = np.arange(1, n + 1)
     without, with_ = np.cumsum(steps * (steps + 1) // 2), np.cumsum(steps)
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.3))
-    axes[0].plot(steps, steps * (steps + 1) // 2, color=K, lw=2.2, label="without a cache")
+    axes[0].plot(steps, steps * (steps + 1) // 2, color=WORK, lw=2.2, label="without a cache")
     axes[0].plot(steps, steps, color=OUT, lw=2.2, label="with the cache")
     axes[0].set_title("Work for ONE new token")
     axes[0].set_xlabel("tokens already in the text")
     axes[0].set_ylabel("match scores to work out")
-    axes[1].plot(steps, without, color=K, lw=2.2, label="without a cache")
+    axes[1].plot(steps, without, color=WORK, lw=2.2, label="without a cache")
     axes[1].plot(steps, with_, color=OUT, lw=2.2, label="with the cache")
     axes[1].set_title(f"Work for the WHOLE text of {n} tokens")
     axes[1].set_xlabel("tokens written")
-    axes[1].text(n, without[-1], f" {without[-1]:,}", va="center", color=K)
+    axes[1].text(n, without[-1], f" {without[-1]:,}", va="center", color=WORK)
     axes[1].text(n, with_[-1], f" {with_[-1]:,}", va="bottom", color=OUT)
     for ax in axes:
         ax.spines[["top", "right"]].set_visible(False)
@@ -342,7 +370,7 @@ def show_prefix(rows, labels, width=26):
         for j, t in enumerate(row[:width]):
             reused = r > 0 and j < same
             w = box(t)
-            ax.add_patch(Rectangle((x, r * 1.5), w - 0.1, 0.95, facecolor=_tint(OUT, 0.35) if reused else _tint(K, 0.75 if r > 0 else 0.3), edgecolor="white"))
+            ax.add_patch(Rectangle((x, r * 1.5), w - 0.1, 0.95, facecolor=_tint(OUT, 0.35) if reused else _tint(WORK, 0.45 if r > 0 else 0.18), edgecolor="white"))
             ax.text(x + (w - 0.1) / 2, r * 1.5 + 0.475, t, ha="center", va="center", fontsize=7.5, color=INK)
             x += w
         note = "all worked out, then stored" if r == 0 else f"{same} of {len(row)} from the cache"

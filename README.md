@@ -27,4 +27,8 @@ The notebook downloads a small open model on first run (SmolLM2-135M, 270 MB, Ap
 | `uth.py` | the drawing helpers the notebook uses, and three small functions that read a model's cache |
 | `requirements.txt` | what to install locally |
 
-Prices and product details in the notebook were read on 5 December 2026. They change often: take the pattern, check the digits.
+Prices and product details in the notebook were read on 5 and 10 December 2026. They change often: take the pattern, check the digits.
+
+## Translations
+
+Czech and Slovak editions of the notebook are in [`translations/cs`](translations/cs) and [`translations/sk`](translations/sk). Only the explanations and the code comments are translated. The code, the outputs and the labels inside the pictures stay English.
