@@ -234,6 +234,66 @@ def show_party(tokens, shares, asker, title=None):
     plt.show()
 
 
+def show_data_and_model(tokens=("The", "cat", "sat")):
+    """Data and model: the guests arrive with the text, the three tables of learned numbers were already waiting.
+
+    A sketch, not a calculation: the shades of the cells mean nothing.
+    """
+    from matplotlib.patches import FancyBboxPatch
+    rng = np.random.default_rng(7)
+    n = len(tokens)
+    c = 0.36                                                          # one small cell
+    x_state, n_state = 1.25, 9                                        # the list a guest arrives with
+    box0, box1 = 5.7, 10.5                                            # the model
+    x_out, n_out, gap = 11.7, 4, 0.5                                  # the three lists that come out
+    fig, ax = plt.subplots(figsize=(10.2, 0.62 * n + 2.5))
+
+    def strip(x, y, k, color, lo=0.12):
+        for j, t in enumerate(rng.random(k)):
+            ax.add_patch(Rectangle((x + j * c, y - c / 2), c, c, facecolor=_tint(color, lo + 0.75 * t), edgecolor="white", lw=1.0))
+
+    def arrow(x0, x1, y):
+        ax.add_patch(FancyArrowPatch((x0, y), (x1, y), arrowstyle="-|>", mutation_scale=9, lw=1.0, color=GREY))
+
+    ax.add_patch(FancyBboxPatch((box0, 0.45), box1 - box0, n + 0.1, boxstyle="round,pad=0.02,rounding_size=0.18",
+                                facecolor="#f3f3f3", edgecolor=INK, lw=1.6))
+    out_x = [x_out + i * (n_out * c + gap) for i in range(3)]
+    for i, t in enumerate(tokens):
+        y = 1.0 + i
+        ax.add_patch(plt.Circle((0.45, y), 0.38, facecolor="white", edgecolor=INK, lw=1.3))
+        ax.text(0.45, y, t, ha="center", va="center", fontweight="bold", fontsize=9)
+        strip(x_state, y, n_state, WORK)
+        arrow(x_state + n_state * c + 0.12, box0 - 0.08, y)
+        arrow(box1 + 0.1, x_out - 0.12, y)
+        for x, color in zip(out_x, (Q, K, V)):
+            strip(x, y, n_out, color, lo=0.2)
+    # the three tables inside the model
+    rows_t, cols_t, s = 4, 6, 0.2
+    names = (("question", Q), ("name tag", K), ("content", V))
+    y_t = 0.45 + (n + 0.1) / 2 - rows_t * s / 2 - 0.22
+    for i, (name, color) in enumerate(names):
+        x_t = box0 + 0.45 + i * 1.5
+        for r in range(rows_t):
+            for k in range(cols_t):
+                ax.add_patch(Rectangle((x_t + k * s, y_t + r * s), s, s, facecolor=_tint(color, 0.15 + 0.7 * rng.random()), edgecolor="white", lw=0.6))
+        ax.text(x_t + cols_t * s / 2, y_t + rows_t * s + 0.12, f"{name}\ntable", ha="center", va="top", color=color, fontsize=8.5, fontweight="bold")
+        ax.text(out_x[i] + n_out * c / 2, 0.42, name, ha="center", va="bottom", color=color, fontsize=9, fontweight="bold")
+    # the three zones
+    left_mid, box_mid, right_mid = (0.07 + x_state + n_state * c) / 2, (box0 + box1) / 2, (out_x[0] + out_x[2] + n_out * c) / 2
+    for x, head, sub in ((left_mid, "DATA", "arrives with the text"), (box_mid, "THE MODEL", "was already waiting"), (right_mid, "DATA", "made fresh for this text")):
+        ax.text(x, -0.55, head, ha="center", va="center", fontsize=11, fontweight="bold", color=INK)
+        ax.text(x, -0.12, sub, ha="center", va="center", fontsize=9, color=INK)
+    foot = n + 0.95
+    ax.text(left_mid, foot, "every guest arrives\nas one list of numbers", ha="center", va="top", fontsize=8.5, color=GREY)
+    ax.text(box_mid, foot, "three tables of learned numbers (weights)\nset by training, the same for every text", ha="center", va="top", fontsize=8.5, color=GREY)
+    ax.text(right_mid, foot, "three lists for every guest,\ndifferent for every text", ha="center", va="top", fontsize=8.5, color=GREY)
+    ax.set_xlim(-0.1, out_x[2] + n_out * c + 0.15)
+    ax.set_ylim(n + 1.85, -0.9)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    plt.show()
+
+
 def show_mix(tokens, shares, Vm, dims_v=None, asker=None):
     """The deal: every guest's content, weighted by how much the asker listens, added into one row."""
     Vm = np.asarray(Vm, float)
