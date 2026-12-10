@@ -6,7 +6,7 @@ Tento priečinok obsahuje materiály kurzu **Under the Hood of GenAI** preložen
 
 | Súbor | Čo to je |
 |---|---|
-| `1_KV_Cache_booklet_SLOVENCINA.pdf` | **brožúra na vytlačenie (A4)**: celý výklad s obrázkami, iba ten kód, ktorý niečo vysvetľuje, 15 cvičení na ceruzku a strana s odpoveďami |
+| `1_KV_Cache_booklet_SLOVENCINA.pdf` | **brožúra na vytlačenie (A4)**: celý výklad s obrázkami, iba ten kód, ktorý niečo vysvetľuje, 18 cvičení na ceruzku a strana s odpoveďami |
 | `1_KV_Cache_SLOVENCINA.ipynb` | ten istý výklad ako notebook, ktorý si môžete spustiť a meniť |
 | `uth.py`, `requirements.txt` | pomocný súbor na kreslenie obrázkov a zoznam knižníc pre vlastný počítač |
 

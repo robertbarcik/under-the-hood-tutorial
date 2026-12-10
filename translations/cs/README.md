@@ -6,7 +6,7 @@ Tato složka obsahuje materiály kurzu **Under the Hood of GenAI** přeložené 
 
 | Soubor | Co to je |
 |---|---|
-| `1_KV_Cache_booklet_CESTINA.pdf` | **brožura k vytištění (A4)**: celý výklad s obrázky, jen ten kód, který něco vysvětluje, 15 cvičení na tužku a strana s odpověďmi |
+| `1_KV_Cache_booklet_CESTINA.pdf` | **brožura k vytištění (A4)**: celý výklad s obrázky, jen ten kód, který něco vysvětluje, 18 cvičení na tužku a strana s odpověďmi |
 | `1_KV_Cache_CESTINA.ipynb` | stejný výklad jako notebook, který si můžete spustit a měnit |
 | `uth.py`, `requirements.txt` | pomocný soubor pro kreslení obrázků a seznam knihoven pro vlastní počítač |
 
