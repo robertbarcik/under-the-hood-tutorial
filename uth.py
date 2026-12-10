@@ -234,63 +234,385 @@ def show_party(tokens, shares, asker, title=None):
     plt.show()
 
 
-def show_data_and_model(tokens=("The", "cat", "sat")):
-    """Data and model: the guests arrive with the text, the three tables of learned numbers were already waiting.
+# ---------------------------------------------------------------------------------------------------------------------
+# The model and the data. One convention holds in every picture below: a part of the MODEL is a box with a heavy
+# dark frame (it sits in the file before any text arrives). DATA has no frame (it is made for one text).
 
-    A sketch, not a calculation: the shades of the cells mean nothing.
-    """
+def _box(ax, x, y, w, h, text=None, face="#f1f1f1", lw=1.9, size=9, weight="bold", color=INK, edge=INK, z=2):
     from matplotlib.patches import FancyBboxPatch
-    rng = np.random.default_rng(7)
-    n = len(tokens)
-    c = 0.36                                                          # one small cell
-    x_state, n_state = 1.25, 9                                        # the list a guest arrives with
-    box0, box1 = 5.7, 10.5                                            # the model
-    x_out, n_out, gap = 11.7, 4, 0.5                                  # the three lists that come out
-    fig, ax = plt.subplots(figsize=(10.2, 0.62 * n + 2.5))
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.0,rounding_size=0.14", facecolor=face, edgecolor=edge, lw=lw, zorder=z))
+    if text:
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=size, fontweight=weight, color=color, zorder=z + 1, linespacing=1.25)
 
-    def strip(x, y, k, color, lo=0.12):
-        for j, t in enumerate(rng.random(k)):
-            ax.add_patch(Rectangle((x + j * c, y - c / 2), c, c, facecolor=_tint(color, lo + 0.75 * t), edgecolor="white", lw=1.0))
 
-    def arrow(x0, x1, y):
-        ax.add_patch(FancyArrowPatch((x0, y), (x1, y), arrowstyle="-|>", mutation_scale=9, lw=1.0, color=GREY))
+def _strip(ax, x, y, k, color, c=0.3, seed=0, lo=0.2):
+    """A vector as a strip of k small cells, centred on the height y. The shades mean nothing."""
+    rng = np.random.default_rng(seed)
+    for j, t in enumerate(rng.random(k)):
+        ax.add_patch(Rectangle((x + j * c, y - c / 2), c, c, facecolor=_tint(color, lo + 0.7 * t), edgecolor="white", lw=0.8))
 
-    ax.add_patch(FancyBboxPatch((box0, 0.45), box1 - box0, n + 0.1, boxstyle="round,pad=0.02,rounding_size=0.18",
-                                facecolor="#f3f3f3", edgecolor=INK, lw=1.6))
-    out_x = [x_out + i * (n_out * c + gap) for i in range(3)]
-    for i, t in enumerate(tokens):
-        y = 1.0 + i
-        ax.add_patch(plt.Circle((0.45, y), 0.38, facecolor="white", edgecolor=INK, lw=1.3))
-        ax.text(0.45, y, t, ha="center", va="center", fontweight="bold", fontsize=9)
-        strip(x_state, y, n_state, WORK)
-        arrow(x_state + n_state * c + 0.12, box0 - 0.08, y)
-        arrow(box1 + 0.1, x_out - 0.12, y)
-        for x, color in zip(out_x, (Q, K, V)):
-            strip(x, y, n_out, color, lo=0.2)
-    # the three tables inside the model
-    rows_t, cols_t, s = 4, 6, 0.2
-    names = (("question", Q), ("name tag", K), ("content", V))
-    y_t = 0.45 + (n + 0.1) / 2 - rows_t * s / 2 - 0.22
-    for i, (name, color) in enumerate(names):
-        x_t = box0 + 0.45 + i * 1.5
-        for r in range(rows_t):
-            for k in range(cols_t):
-                ax.add_patch(Rectangle((x_t + k * s, y_t + r * s), s, s, facecolor=_tint(color, 0.15 + 0.7 * rng.random()), edgecolor="white", lw=0.6))
-        ax.text(x_t + cols_t * s / 2, y_t + rows_t * s + 0.12, f"{name}\ntable", ha="center", va="top", color=color, fontsize=8.5, fontweight="bold")
-        ax.text(out_x[i] + n_out * c / 2, 0.42, name, ha="center", va="bottom", color=color, fontsize=9, fontweight="bold")
-    # the three zones
-    left_mid, box_mid, right_mid = (0.07 + x_state + n_state * c) / 2, (box0 + box1) / 2, (out_x[0] + out_x[2] + n_out * c) / 2
-    for x, head, sub in ((left_mid, "DATA", "arrives with the text"), (box_mid, "THE MODEL", "was already waiting"), (right_mid, "DATA", "made fresh for this text")):
-        ax.text(x, -0.55, head, ha="center", va="center", fontsize=11, fontweight="bold", color=INK)
-        ax.text(x, -0.12, sub, ha="center", va="center", fontsize=9, color=INK)
-    foot = n + 0.95
-    ax.text(left_mid, foot, "every guest arrives\nas one list of numbers", ha="center", va="top", fontsize=8.5, color=GREY)
-    ax.text(box_mid, foot, "three tables of learned numbers (weights)\nset by training, the same for every text", ha="center", va="top", fontsize=8.5, color=GREY)
-    ax.text(right_mid, foot, "three lists for every guest,\ndifferent for every text", ha="center", va="top", fontsize=8.5, color=GREY)
-    ax.set_xlim(-0.1, out_x[2] + n_out * c + 0.15)
-    ax.set_ylim(n + 1.85, -0.9)
+
+def _arrow(ax, p0, p1, color=GREY, lw=1.1, rad=0.0, scale=10, z=3):
+    ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>", mutation_scale=scale, lw=lw, color=color, connectionstyle=f"arc3,rad={rad}",
+                                 shrinkA=0, shrinkB=0, zorder=z))
+
+
+def show_map(here=None):
+    """The map of the whole notebook: what is in the model file, what arrives, what is made for one text, what is kept.
+
+    here: None (the whole map) or "part 1" ... "part 4": the stretch of the map that this part walks through
+    stays bright, the rest is faded.
+    """
+    fig, ax = plt.subplots(figsize=(9.4, 3.55))
+    rows = (3.75, 4.4, 5.05)                                          # three guests
+    names = ("The", "cat", "sat")
+    c = 0.3
+    right = 22.9
+
+    # ---- the three bands
+    ax.add_patch(Rectangle((-0.1, 0.0), right + 0.2, 2.4, facecolor="#f4f4f4", edgecolor="none", zorder=0))
+    ax.add_patch(Rectangle((-0.1, 6.35), right + 0.2, 1.75, facecolor=_tint(OUT, 0.10), edgecolor="none", zorder=0))
+    for y, head, sub in ((0.75, "THE MODEL", "in the file before\nany text arrives"), (4.0, "DATA", "made fresh\nfor every text"), (6.95, "KEPT", "for the next\ntoken")):
+        ax.text(0.1, y, head, ha="left", va="center", fontsize=10, fontweight="bold", color=INK)
+        ax.text(0.1, y + 0.72, sub, ha="left", va="center", fontsize=8, color=INK, linespacing=1.15)
+
+    # ---- data: text -> guests -> vectors -> Q K V -> match scores -> shares -> mixture -> updated vector -> next token
+    x_guest, x_vec, n_vec = 3.55, 4.35, 5
+    x_q, x_k, x_v, n_qkv = 6.95, 8.5, 10.05, 3
+    x_sc, x_sh, s = 12.05, 14.25, 0.45
+    x_mix, n_mix, x_up, x_next = 16.45, 4, 18.65, 21.9
+    for i, (y, t) in enumerate(zip(rows, names)):
+        ax.add_patch(plt.Circle((x_guest, y), 0.29, facecolor="white", edgecolor=INK, lw=1.2, zorder=3))
+        ax.text(x_guest, y, t, ha="center", va="center", fontweight="bold", fontsize=7.5, zorder=4)
+        _strip(ax, x_vec, y, n_vec, WORK, c, seed=i)
+        for x, color, seed in ((x_q, Q, 10), (x_k, K, 20), (x_v, V, 30)):
+            _strip(ax, x, y, n_qkv, color, c, seed=seed + i)
+        _strip(ax, x_mix, y, n_mix, OUT, c, seed=40 + i)
+        _strip(ax, x_up, y, n_vec, WORK, c, seed=50 + i)
+    for x in (x_sc, x_sh):                                            # two small triangles: who with whom
+        for i in range(3):
+            for j in range(3):
+                xy = (x + j * s, rows[1] - 1.5 * s + i * s)
+                if j > i:
+                    ax.add_patch(Rectangle(xy, s, s, facecolor="white", edgecolor="#d0d0d0", hatch="////", lw=0.5))
+                else:
+                    ax.add_patch(Rectangle(xy, s, s, facecolor=_tint(OUT, 0.25 + 0.2 * ((i * 2 + j) % 3)), edgecolor="white", lw=0.9))
+    ax.add_patch(plt.Circle((x_next, rows[1]), 0.34, facecolor="white", edgecolor=INK, lw=1.2, linestyle="--", zorder=3))
+    ax.text(x_next, rows[1], "on", ha="center", va="center", fontweight="bold", fontsize=8, zorder=4)
+    ym = rows[1]
+    for x0, x1 in ((x_guest + 0.36, x_vec - 0.08), (x_vec + n_vec * c + 0.1, x_q - 0.12), (x_v + n_qkv * c + 0.1, x_sc - 0.12), (x_sc + 3 * s + 0.1, x_sh - 0.1),
+                   (x_sh + 3 * s + 0.1, x_mix - 0.12), (x_mix + n_mix * c + 0.1, x_up - 0.12), (x_up + n_vec * c + 0.1, x_next - 0.42)):
+        _arrow(ax, (x0, ym), (x1, ym))
+    top, bottom = 3.18, 5.42
+    ax.text(x_guest, top + 0.1, "your text", ha="center", va="bottom", fontsize=8, color=INK)
+    for x, text, color in ((x_q + n_qkv * c / 2, "question", Q), (x_k + n_qkv * c / 2, "name tag", K), (x_v + n_qkv * c / 2, "content", V)):
+        ax.text(x, top + 0.1, text, ha="center", va="bottom", fontsize=8, color=color, fontweight="bold")
+    for x, text in ((x_vec + n_vec * c / 2, "the vector\nof every guest"), (x_sc + 1.5 * s, "match\nscores"), (x_sh + 1.5 * s, "shares"), (x_mix + n_mix * c / 2, "mixture"),
+                    (x_up + n_vec * c / 2, "the vector,\nupdated"), (x_next, "the next\ntoken")):
+        ax.text(x, bottom, text, ha="center", va="top", fontsize=8, color=INK, linespacing=1.15)
+
+    # ---- the model: the boxes sit above the data that they make
+    def makes(x):
+        _arrow(ax, (x, 2.02), (x, 2.82), color=INK, lw=1.2)
+
+    _box(ax, 3.95, 0.62, 2.3, 1.4, "embedding\nmatrix", size=8.5)
+    makes(x_vec + n_vec * c / 2)
+    _box(ax, 6.55, 0.62, 4.8, 1.4, None)
+    for x, name, color in ((x_q + n_qkv * c / 2, "question\nmatrix", Q), (x_k + n_qkv * c / 2, "name tag\nmatrix", K), (x_v + n_qkv * c / 2, "content\nmatrix", V)):
+        ax.text(x, 1.32, name, ha="center", va="center", fontsize=8, fontweight="bold", color=color, zorder=4, linespacing=1.2)
+        makes(x)
+    ax.text((x_sc + x_mix + n_mix * c) / 2, 1.32, "no learned numbers here:\nmultiply, add up, divide", ha="center", va="center", fontsize=8.5, color="#6b6b6b", style="italic", linespacing=1.3)
+    _box(ax, 18.4, 0.62, 2.0, 1.4, "neurons", size=8.5)
+    makes(x_up + n_vec * c / 2)
+    _box(ax, 20.85, 0.62, 2.0, 1.4, "choice of\nthe next\ntoken", size=7.8)
+    makes(x_next)
+    ax.plot([6.55, 6.55, 20.4, 20.4], [0.44, 0.3, 0.3, 0.44], color=INK, lw=1.0)
+    ax.text((6.55 + 20.4) / 2, 0.2, "one layer   (a model has many layers: 30 in the model of part 4)", ha="center", va="bottom", fontsize=8, color=INK)
+
+    # ---- what is kept
+    _arrow(ax, (x_k + n_qkv * c / 2, 5.92), (x_k + n_qkv * c / 2, 6.72), color=K, lw=1.4)
+    _arrow(ax, (x_v + n_qkv * c / 2, 5.92), (x_v + n_qkv * c / 2, 6.72), color=V, lw=1.4)
+    ax.add_patch(Rectangle((8.05, 6.76), 3.3, 0.95, facecolor="white", edgecolor=OUT, lw=1.6, zorder=2))
+    for j in range(4):
+        ax.add_patch(Rectangle((8.35 + j * c, 7.08), c, c, facecolor=_tint(K, 0.3 + 0.12 * (j % 3)), edgecolor="white", lw=0.8, zorder=3))
+        ax.add_patch(Rectangle((9.9 + j * c, 7.08), c, c, facecolor=_tint(V, 0.3 + 0.12 * ((j + 1) % 3)), edgecolor="white", lw=0.8, zorder=3))
+    ax.text(11.6, 7.0, "THE SHELF (KV cache): name tags and contents", ha="left", va="center", fontsize=8.5, fontweight="bold", color=INK, zorder=10 if here == "part 3" else 3)
+    ax.text(11.6, 7.5, "questions, match scores and shares: used once, thrown away", ha="left", va="center", fontsize=8, color="#6b6b6b",
+            zorder=10 if here == "part 3" else 3)
+
+    # ---- "you are here": everything outside the frame is faded
+    if here is not None:
+        x0, x1, y0, y1 = {"part 1": (6.4, 13.6, 2.62, 6.15), "part 2": (11.8, 18.05, 2.62, 6.15), "part 3": (8.0, 11.42, 2.62, 7.85),
+                          "part 4": (3.75, right, -0.22, 2.3)}[here]
+        fade = dict(facecolor="white", alpha=0.74, edgecolor="none", zorder=8)
+        ax.add_patch(Rectangle((2.82, -0.4), x0 - 2.82, 8.7, **fade))
+        ax.add_patch(Rectangle((x1, -0.4), right + 0.2 - x1, 8.7, **fade))
+        ax.add_patch(Rectangle((x0, -0.4), x1 - x0, y0 + 0.4, **fade))
+        ax.add_patch(Rectangle((x0, y1), x1 - x0, 8.3 - y1, **fade))
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, edgecolor=INK, lw=1.5, linestyle=(0, (4, 3)), zorder=9))
+        beside = here in ("part 1", "part 3")          # under these two frames run the arrows to the shelf
+        lx, ly, va = (x1 + 0.2, y0 + 0.28, "center") if beside else ((x0 + x1) / 2, y1 + 0.12, "top")
+        ax.text(lx, ly, f"{here} of this notebook", ha="left" if beside else "center", va=va, fontsize=8.5, fontweight="bold", color=INK, zorder=10,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+    ax.set_xlim(-0.1, right + 0.1)
+    ax.set_ylim(8.1, -0.3)
     ax.set_aspect("equal")
     ax.axis("off")
+    plt.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01)
+    plt.show()
+
+
+def show_lookup(words, E, kinds, sentence):
+    """From a token to a guest: the embedding matrix has one row for every word it knows, a guest gets a copy of its row."""
+    E = np.asarray(E, float)
+    n, d = E.shape
+    fig, ax = plt.subplots(figsize=(0.5 * (2 * d + 10.2), 0.5 * (n + 2.3)))
+    x1 = d + 4.6                                                       # where the vectors of the guests start
+    _cells(ax, E, WORK, fmt="{:g}", vmax=2.0)
+    ax.add_patch(Rectangle((0, 0), d, n, fill=False, edgecolor=INK, lw=2.2, zorder=5))
+    for i, w in enumerate(words):
+        ax.text(-0.2, i + 0.5, w, ha="right", va="center")
+    for j, k in enumerate(kinds):
+        ax.text(j + 0.5, -0.15, k, ha="center", va="bottom", fontsize=7.5)
+        ax.text(x1 + j + 0.5, 1.85, k, ha="center", va="bottom", fontsize=7.5)
+    for g, w in enumerate(sentence):
+        r = words.index(w)
+        _cells(ax, E[r], WORK, fmt="{:g}", vmax=2.0, x0=x1, y0=g + 2.0)
+        ax.text(x1 + d + 0.2, g + 2.5, f"guest {g + 1}: {w}", ha="left", va="center")
+        _arrow(ax, (d + 0.1, r + 0.5), (x1 - 0.1, g + 2.5), color=GREY, lw=0.9, scale=8)
+    ax.text(d / 2, n + 0.3, "THE MODEL: the embedding matrix,\none row for every word it knows", ha="center", va="top", fontsize=9, fontweight="bold")
+    ax.text(x1 + d / 2, n + 0.3, "DATA: the vectors of the six guests,\neach one a copy of a row", ha="center", va="top", fontsize=9, fontweight="bold")
+    ax.set_xlim(-1.9, x1 + d + 3.6)
+    ax.set_ylim(n + 1.45, -0.75)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    plt.show()
+
+
+def show_matrix_at_work(x, W, in_names, out_names, color, guest, makes, matrix_name):
+    """One vector goes through one matrix: every row of the matrix gives one number of the result (a dot product)."""
+    x, W = np.asarray(x, float), np.asarray(W, float)
+    rows, d = W.shape
+    out = W @ x
+    fig, ax = plt.subplots(figsize=(0.62 * (d + 12.3), 0.5 * rows + 2.35))
+    vmax = max(2.0, np.abs(W).max())
+    _cells(ax, x, WORK, fmt="{:g}", vmax=vmax)
+    for j, k in enumerate(in_names):
+        ax.text(j + 0.5, -0.15, k, ha="center", va="bottom", fontsize=8)
+        if x[j]:
+            ax.add_patch(Rectangle((j, 1.6), 1, rows, facecolor=_tint(color, 0.16), edgecolor="none", zorder=1))
+    y0 = 1.6
+    for i in range(rows):
+        for j in range(d):
+            ax.add_patch(Rectangle((j, y0 + i), 1, 1, facecolor="none", edgecolor="#c8c8c8", lw=0.8, zorder=2))
+            ax.text(j + 0.5, y0 + i + 0.5, f"{W[i, j]:g}", ha="center", va="center", fontsize=9, zorder=3,
+                    color=INK if W[i, j] else "#b5b5b5", fontweight="bold" if (W[i, j] and x[j]) else "normal")
+        ax.text(-0.25, y0 + i + 0.5, f"row {i + 1}: {out_names[i]}", ha="right", va="center", color=color, fontsize=9)
+        ax.text(d + 0.75, y0 + i + 0.5, "→", ha="center", va="center", color=GREY, fontsize=12)
+        _cells(ax, out[i], color, fmt="{:g}", vmax=2.0, x0=d + 1.5, y0=y0 + i)
+    ax.add_patch(Rectangle((0, y0), d, rows, fill=False, edgecolor=INK, lw=2.2, zorder=5))
+    ax.text(-0.25, 0.5, f"the vector of '{guest}'", ha="right", va="center", fontweight="bold")
+    ax.text(d / 2, 1.1, "× position by position, added up: once for every row of the matrix", ha="center", va="center", color=GREY, fontsize=8.5)
+    ax.text(d / 2, y0 + rows + 0.25, f"THE MODEL: {matrix_name}", ha="center", va="top", fontsize=9, fontweight="bold")
+    ax.text(d + 2.75, y0 + rows / 2, f"{makes} of '{guest}'\n(read it from top to bottom)", ha="left", va="center", color=color, fontweight="bold", fontsize=9)
+    ax.set_xlim(-5.6, d + 6.7)
+    ax.set_ylim(y0 + rows + 0.85, -0.75)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    plt.show()
+
+
+def show_file_contents(parts, title="What is in the file of the model"):
+    """The learned numbers of a model, by what they are for. parts: list of (label, how many numbers, colour or None)."""
+    total = sum(p[1] for p in parts)
+    fig, ax = plt.subplots(figsize=(9.4, 2.55))
+    greys = ["#7d7d7d", "#b4b4b4", "#d6d6d6", "#9b9b9b", "#c6c6c6"]
+    x, g, colors = 0.0, 0, []
+    for label, count, color in parts:
+        w = count / total * 100
+        if color is None:
+            color, g = greys[g % len(greys)], g + 1
+        colors.append(color)
+        ax.add_patch(Rectangle((x, 0), w, 1, facecolor=color, edgecolor="white", lw=1.2))
+        if w > 9:
+            ax.text(x + w / 2, 0.5, f"{w:.0f} %", ha="center", va="center", fontsize=9.5, fontweight="bold", color="white" if color in greys[:1] or color in (Q, K, V) else INK)
+        x += w
+    ax.add_patch(Rectangle((0, 0), 100, 1, fill=False, edgecolor=INK, lw=2.0))
+    per_row = (len(parts) + 1) // 2
+    for k, ((label, count, _), color) in enumerate(zip(parts, colors)):
+        lx, ly = (k % per_row) * (100 / per_row), 1.55 + (k // per_row) * 1.05
+        ax.add_patch(Rectangle((lx, ly - 0.2), 1.6, 0.4, facecolor=color, edgecolor="white"))
+        ax.text(lx + 2.3, ly, f"{label}\n{count:,}  ({count / total * 100:.1f} %)", ha="left", va="center", fontsize=8.5, linespacing=1.2)
+    ax.set_title(f"{title}: {total:,} learned numbers", pad=6)
+    ax.set_xlim(-0.5, 100.5)
+    ax.set_ylim(3.25, -0.1)
+    ax.axis("off")
+    plt.subplots_adjust(left=0.02, right=0.98, top=0.88, bottom=0.02)
+    plt.show()
+
+
+def show_parallel(n=6):
+    """Which match scores can be worked out at the same time? The number in a cell is the step at which it is worked out."""
+    fig, axes = plt.subplots(1, 3, figsize=(11.2, 3.5))
+    cases = (("One calculator, reading a text", "one match score after another", lambda i, j, k: k),
+             ("A chip with thousands of calculators,\nreading a text", "all match scores in one go", lambda i, j, k: 1),
+             ("The same chip, writing a text", "one row per step: the next guest\ndoes not exist yet", lambda i, j, k: i + 1))
+    for ax, (title, note, step) in zip(axes, cases):
+        k, last = 0, 0
+        for i in range(n):
+            for j in range(n):
+                if j > i:
+                    ax.add_patch(Rectangle((j, i), 1, 1, facecolor="white", edgecolor="#d0d0d0", hatch="///", lw=0.6))
+                    continue
+                k += 1
+                s = step(i, j, k)
+                last = max(last, s)
+                ax.add_patch(Rectangle((j, i), 1, 1, facecolor=WORK, edgecolor="white", lw=1.2))
+                ax.text(j + 0.5, i + 0.5, str(s), ha="center", va="center", color="white", fontsize=9)
+        ax.set_title(title, fontsize=10)
+        ax.text(n / 2, n + 0.3, f"{last} step{'s' if last > 1 else ''}", ha="center", va="top", fontsize=10.5, fontweight="bold")
+        ax.text(n / 2, n + 1.0, note, ha="center", va="top", fontsize=8.5, color="#6b6b6b", linespacing=1.2)
+        ax.set_xlim(-0.1, n + 0.1)
+        ax.set_ylim(n + 2.0, -0.1)
+        ax.set_aspect("equal")
+        ax.axis("off")
+    plt.tight_layout()
+    plt.show()
+
+
+def show_neuron(inputs, weights, labels, verdict=("the neuron fires", "the neuron stays quiet")):
+    """One neuron: every input is multiplied by its weight, the products are added up, the sum decides the output."""
+    inputs, weights = np.asarray(inputs, float), np.asarray(weights, float)
+    total = float(inputs @ weights)
+    n = len(inputs)
+    fig, ax = plt.subplots(figsize=(9.4, 0.72 * n + 0.9))
+    ys = np.arange(n) * 1.15
+    mid = ys.mean()
+    for y, x, w, label in zip(ys, inputs, weights, labels):
+        ax.text(-0.35, y, label, ha="right", va="center", fontsize=9)
+        ax.add_patch(plt.Circle((0.2, y), 0.36, facecolor="white", edgecolor=INK, lw=1.3, zorder=3))
+        ax.text(0.2, y, f"{x:g}", ha="center", va="center", fontsize=9.5, zorder=4)
+        ax.plot([0.56, 4.05], [y, mid], color=WORK, lw=0.8 + 1.6 * abs(w), ls="-" if w >= 0 else (0, (4, 2)), zorder=1)
+        ax.text(1.75, y + (mid - y) * 0.36 - 0.2, f"× {w:g}".replace("-", "−"), ha="center", va="center", fontsize=9, fontweight="bold",
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.0), zorder=2)
+    ax.add_patch(plt.Circle((4.6, mid), 0.6, facecolor="#f1f1f1", edgecolor=INK, lw=1.9, zorder=3))
+    ax.text(4.6, mid - 0.15, "add up", ha="center", va="center", fontsize=6.8, zorder=4)
+    ax.text(4.6, mid + 0.2, f"{total:g}".replace("-", "−"), ha="center", va="center", fontsize=10, fontweight="bold", zorder=4)
+    _arrow(ax, (5.25, mid), (6.3, mid), color=INK)
+    _box(ax, 6.35, mid - 0.5, 2.3, 1.0, "above 0?", size=9)
+    _arrow(ax, (8.7, mid), (9.75, mid), color=INK)
+    ax.text(9.9, mid, verdict[0] if total > 0 else verdict[1], ha="left", va="center", fontsize=10, fontweight="bold")
+    ax.text(1.75, ys[-1] + 0.75, "the weights: set by training", ha="center", va="center", fontsize=8.5, color="#6b6b6b")
+    ax.set_xlim(-5.6, 13.6)
+    ax.set_ylim(ys[-1] + 1.05, -0.6)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    plt.show()
+
+
+def show_tower(layers=30, heads=9, width=576):
+    """Parties side by side and parties on top of each other: the way of one guest through the model, from the bottom up."""
+    fig, ax = plt.subplots(figsize=(10.6, 5.3))
+    c = 0.28
+
+    def vector(y, seed, label, bold=False):
+        _strip(ax, 6.0 - 4.5 * c, y, 9, WORK, c, seed=seed)
+        ax.text(7.55, y, label, ha="left", va="center", fontsize=8.5, fontweight="bold" if bold else "normal", linespacing=1.2)
+
+    def layer(y, name):                                               # y: the bottom edge of the layer; the picture is read from the bottom up
+        ax.add_patch(Rectangle((1.3, y - 2.55), 9.4, 2.55, facecolor="#fafafa", edgecolor="#bdbdbd", lw=1.0, ls=(0, (4, 3)), zorder=0))
+        ax.text(1.92, y - 1.27, name, ha="center", va="center", rotation=90, fontsize=8.5, color="#6b6b6b", fontweight="bold")
+        _box(ax, 2.55, y - 1.05, 6.9, 0.85, None)
+        for h in range(heads):
+            cx = 3.1 + h * (5.8 / (heads - 1))
+            ax.add_patch(plt.Circle((cx, y - 0.62), 0.13, facecolor=Q, edgecolor="none", zorder=4))      # one head = one question of its own
+        ax.text(9.6, y - 0.62, f"attention: {heads} parties side by side (heads)", ha="left", va="center", fontsize=8.5)
+        _box(ax, 2.55, y - 2.3, 6.9, 0.85, "neurons", size=8.5)
+        ax.text(9.6, y - 1.87, "neurons: every guest on its own", ha="left", va="center", fontsize=8.5)
+        _arrow(ax, (6.0, y + 0.02), (6.0, y - 0.18), color=INK, scale=8)
+        _arrow(ax, (6.0, y - 1.08), (6.0, y - 1.42), color=INK, scale=8)
+        _arrow(ax, (6.0, y - 2.33), (6.0, y - 2.75), color=INK, scale=8)
+
+    vector(9.6, 1, f"the vector of the guest when it comes in:\nits row of the embedding matrix ({width} numbers)")
+    layer(9.2, "layer 1")
+    vector(6.25, 2, "the same vector, with what layer 1 added to it")
+    layer(5.85, "layer 2")
+    vector(2.9, 3, "the same vector, with what layers 1 and 2 added to it")
+    ax.text(6.0, 2.3, "⋮", ha="center", va="center", fontsize=16, color=GREY)
+    ax.text(7.55, 2.3, f"... and so on, up to layer {layers}", ha="left", va="center", fontsize=8.5, color="#6b6b6b")
+    vector(1.65, 4, f"the vector after layer {layers}", bold=False)
+    _arrow(ax, (6.0, 1.42), (6.0, 1.0), color=INK, scale=8)
+    _box(ax, 3.9, 0.15, 4.2, 0.8, "choice of the next token", size=8.5)
+    ax.annotate("", xy=(0.55, 0.4), xytext=(0.55, 9.75), arrowprops=dict(arrowstyle="-|>", color=GREY, lw=1.2))
+    ax.text(0.3, 5.0, "the way of one guest: from the bottom to the top", ha="center", va="center", rotation=90, fontsize=8.5, color="#6b6b6b")
+    ax.set_xlim(-0.1, 18.4)
+    ax.set_ylim(10.1, 0.0)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    plt.show()
+
+
+def show_shared_tags(heads=9, sets=3):
+    """Grouped-query attention: several parties share one set of name tags and contents, each party keeps its own questions."""
+    per = heads // sets
+    fig, axes = plt.subplots(2, 1, figsize=(10.4, 4.6))
+    for ax, shared in zip(axes, (False, True)):
+        n_sets = sets if shared else heads
+        for h in range(heads):
+            x = h * 1.6
+            ax.add_patch(Rectangle((x, 0), 1.3, 0.62, facecolor=_tint(Q, 0.55), edgecolor="white"))
+            ax.text(x + 0.65, 0.31, f"party {h + 1}", ha="center", va="center", fontsize=8, color=INK)
+        for s in range(n_sets):
+            w = (per * 1.6 - 0.3) if shared else 1.3
+            x = s * (per * 1.6 if shared else 1.6)
+            ax.add_patch(Rectangle((x, 1.05), w, 0.62, facecolor=_tint(K, 0.6), edgecolor="white"))
+            ax.add_patch(Rectangle((x, 1.75), w, 0.62, facecolor=_tint(V, 0.6), edgecolor="white"))
+            ax.text(x + w / 2, 1.36, "name tags", ha="center", va="center", fontsize=8)
+            ax.text(x + w / 2, 2.06, "contents", ha="center", va="center", fontsize=8)
+            for h in range(per if shared else 1):
+                hx = (s * per + h) * 1.6 + 0.65 if shared else x + 0.65
+                ax.plot([hx, hx], [0.64, 1.03], color=GREY, lw=0.9)
+        ax.add_patch(Rectangle((-0.15, 0.93), heads * 1.6 + 0.0, 1.56, fill=False, edgecolor=OUT, lw=1.6))
+        ax.text(heads * 1.6 + 0.15, 0.31, "the questions: asked, not kept", ha="left", va="center", fontsize=8.5, color=Q)
+        ax.text(heads * 1.6 + 0.15, 1.71, f"ON THE SHELF:\n{n_sets} sets of name tags and contents", ha="left", va="center", fontsize=8.5, fontweight="bold")
+        ax.set_title(f"{sets} parties share one set: {heads} parties, {sets} sets" if shared else f"Every party with its own name tags and contents: {heads} parties, {heads} sets",
+                     loc="left", fontsize=10)
+        ax.set_xlim(-0.3, heads * 1.6 + 6.2)
+        ax.set_ylim(2.6, -0.1)
+        ax.set_aspect("equal")
+        ax.axis("off")
+    plt.tight_layout()
+    plt.show()
+
+
+def bit_levels(row, bits):
+    """The values that a number of this row can take when the row is stored with `bits` bits (the rounding of squeeze_cache)."""
+    row = np.asarray(row, float)
+    steps = 2 ** (bits - 1) - 1
+    scale = max(np.abs(row).max(), 1e-8) / steps
+    return np.arange(-steps, steps + 1) * scale
+
+
+def show_bits(row, index, bits_list=(8, 4, 2)):
+    """One number of the shelf, stored with fewer and fewer bits: the ticks are the only values the number may take."""
+    row = np.asarray(row, float)
+    value = float(row[index])
+    top = np.abs(row).max()
+    fig, axes = plt.subplots(len(bits_list), 1, figsize=(9.6, 1.25 * len(bits_list) + 0.5))
+    for ax, bits in zip(np.atleast_1d(axes), bits_list):
+        levels = bit_levels(row, bits)
+        stored = levels[np.abs(levels - value).argmin()]
+        ax.plot([-top, top], [0, 0], color=INK, lw=1.0)
+        ax.vlines(levels, -0.32 if len(levels) > 40 else -0.5, 0.32 if len(levels) > 40 else 0.5, color=WORK, lw=0.5 if len(levels) > 40 else 1.4)
+        ax.plot([value], [0], marker="v", color=INK, markersize=8, zorder=5, clip_on=False)
+        ax.text(value, 0.72, f"the number: {value:.4f}", ha="center", va="bottom", fontsize=8.5)
+        ax.plot([stored], [0], marker="o", color=OUT, markersize=9, zorder=4, clip_on=False)
+        ax.text(stored, -0.78, f"stored as {stored:.4f}", ha="center", va="top", fontsize=8.5, color=OUT, fontweight="bold")
+        ax.text(-top * 1.04, 0, f"{bits} bits\n{len(levels)} possible values", ha="right", va="center", fontsize=9, fontweight="bold", linespacing=1.3)
+        ax.set_xlim(-top * 1.02, top * 1.02)
+        ax.set_ylim(-1.6, 1.6)
+        ax.axis("off")
+    plt.subplots_adjust(left=0.2, right=0.97, top=0.95, bottom=0.05, hspace=0.25)
     plt.show()
 
 
@@ -302,7 +624,7 @@ def show_mix(tokens, shares, Vm, dims_v=None, asker=None):
     out = shares @ Vm
     fig, ax = plt.subplots(figsize=(0.8 * d + 6.2, 0.5 * n + 2.2))
     vmax = np.abs(Vm).max()
-    _cells(ax, shares.reshape(-1, 1), K, fmt="{:.0%}", vmax=1.0, x0=0)
+    _cells(ax, shares.reshape(-1, 1), OUT, fmt="{:.0%}", vmax=1.0, x0=0)
     _cells(ax, Vm, V, vmax=vmax, x0=2.2)
     _cells(ax, out.reshape(1, -1), OUT, vmax=vmax, x0=2.2, y0=n + 0.9, fmt="{:.2f}")
     for i, t in enumerate(tokens[:n]):
@@ -310,7 +632,7 @@ def show_mix(tokens, shares, Vm, dims_v=None, asker=None):
         ax.text(1.6, i + 0.5, "×", ha="center", va="center", color=GREY, fontsize=11)
     for j, c in enumerate(dims_v or []):
         ax.text(2.2 + j + 0.5, -0.15, c, ha="center", va="bottom", fontsize=8.5)
-    ax.text(0.5, -0.15, "share", ha="center", va="bottom", fontsize=8.5, color=K)
+    ax.text(0.5, -0.15, "share", ha="center", va="bottom", fontsize=8.5, color=OUT)
     ax.text(2.2 + d / 2, n + 0.45, "↓  added up, column by column", ha="center", va="center", color=GREY)
     ax.text(2.0, n + 1.4, f"what '{tokens[asker if asker is not None else n - 1]}' takes away", ha="right", va="center", color=OUT, fontweight="bold")
     ax.set_xlim(-4.4, 2.2 + d + 0.3)

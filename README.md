@@ -4,11 +4,11 @@ Hands-on companions to the course *Under the Hood of GenAI*. The course explains
 
 | Notebook | What it shows | You need |
 |---|---|---|
-| [1 · The KV cache](1_KV_Cache.ipynb) | Attention as the cocktail party, this time with numbers. Why a model that writes token by token does not have to re-read everything, what it keeps instead (the KV cache), how big that gets, what providers charge for it (prompt caching), what the labs do to shrink it, and what all this means for the way you build prompts and agents. | An OpenAI API key for part 5 only. Parts 1 to 4 and 6 run without any key. |
+| [1 · Attention and the KV cache](1_KV_Cache.ipynb) | A map of what is in the file of a model, what is calculated for your text and what is kept. Attention as the cocktail party, this time with numbers. Why a model that writes token by token does not have to re-read everything, what it keeps instead (the KV cache), how big that gets, what providers charge for it (prompt caching), what the labs do to shrink it, and what all this means for the way you build prompts and agents. | An OpenAI API key for part 5 only. Parts 1 to 4 and 6 run without any key. |
 
 ## Three ways to read it
 
-- **On paper.** [`1_KV_Cache_booklet.pdf`](1_KV_Cache_booklet.pdf) is the notebook as a booklet to print (A4): the whole explanation with its pictures, only the code that teaches something, 15 pencil exercises and a page of answers.
+- **On paper.** [`1_KV_Cache_booklet.pdf`](1_KV_Cache_booklet.pdf) is the notebook as a booklet to print (A4): the whole explanation with its pictures, only the code that teaches something, 18 pencil exercises and a page of answers. It is set for printing on both sides with the binding on the left.
 - **In the browser.** The same text as a web page: <https://publications.barcik.training/kv-cache/>
 - **As a notebook.** Run it, change the numbers, break it. See below.
 

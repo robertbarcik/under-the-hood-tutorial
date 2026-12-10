@@ -23,7 +23,10 @@ materialy_pre_studenta (shared)/notebooks/` with `EN - English`, `CZ - Čeština
 ## Three forms of one text (Robert, 2026-12-10)
 
 1. **The print PDF is the main product.** Everybody in the room gets it on paper and the session walks
-   through it: prose, pictures, only the code that teaches, pencil exercises, an answer page.
+   through it: a cover, the inside of the cover (how to read, the colours, the "one in twenty thousand"
+   estimate with its calculation, the AI notice), prose, pictures, only the code that teaches, pencil
+   exercises, an answer page. It is set for duplex printing with the binding on the left (inner margin
+   26 mm, outer 14 mm, mirrored on even pages).
    `1_KV_Cache_booklet.pdf` here, the Czech and Slovak ones in `translations/<lang>/`; all three go to
    Drive with the notebooks.
 2. **The HTML page is a publication**: `publications.barcik.training/kv-cache/`, `/kv-cache-sk/`,
@@ -35,14 +38,39 @@ materialy_pre_studenta (shared)/notebooks/` with `EN - English`, `CZ - Čeština
 
 `training-ops/filming/under-the-hood/build/build_booklet.py` makes 1 and 2 for all three languages in
 one run (`--lang all`). The texts of the exercises and of the page furniture are in
-`booklet_text/{en,cs,sk}.json` next to it. The exercises copy the toy `Q`, `K`, `V`, and the script stops
-if the notebook's numbers differ from its copies; a new section heading in the notebook may need a line
-in its `PLACE` list.
+`booklet_text/{en,cs,sk}.json` next to it. The exercises copy the toy `Q`, `K`, `V` and `W_q`, and the
+script stops if the notebook's numbers differ from its copies; a new section heading in the notebook may
+need a line in its `PLACE` list.
 
-Vocabulary rule that the booklet depends on: **"table" means the three learned tables of the model**
-(and result tables such as the table of match scores). The hand-written `Q`, `K`, `V` are lists, kinds
-of lists or pictures, never tables: "the three learned tables are the model, the lists of the guests
-are data".
+## What Robert's reading of the paper edition changed (2026-12-10, second round)
+
+The first edition left a reader from ordinary software without an inventory: what is in the file of the
+model, what arrives, what is calculated, what is kept. Everything below exists to keep that inventory
+in front of the reader. Do not remove any of it when editing.
+
+- **Vocabulary: vector and matrix** (SK vektor / matica, CZ vektor / matice). A question, a name tag, a
+  content and the "vector of a guest" are vectors; what the model learned is matrices (embedding matrix,
+  question / name tag / content matrix). "List" is not used for a vector (the Slovak "zoznam" confused
+  readers), and "table" is only a result table guest × guest (match scores, shares) or an ordinary text
+  table. The rule the reader carries: **the matrices are the model, the vectors of the guests are data.**
+- **The map** (`uth.show_map`) opens the notebook: the model (boxes with a dark frame), the data (coloured
+  strips, no frame), what is kept (the shelf). Parts 1 to 4 start with the same map and their stretch
+  framed (`uth.show_map("part 1")`). A new part or a new kind of data goes onto the map first.
+- **The toy has matrices too.** The Window of part 1 holds an embedding matrix `E` and
+  `W_q`, `W_k`, `W_v` that reproduce the hand-written `Q`, `K`, `V` exactly (the cell prints three
+  `True`). Change `Q`, `K` or `V` and these matrices must change with them.
+- **Window** (`### Window: …`): a side section that answers a question readers ask at that point (where
+  a guest's vector comes from, why a chip can do it at once, why parties are stacked, mixture of
+  experts, bits). The booklet draws a line down its left side; the next heading of any level closes it.
+  The main path must read without the Windows.
+- **Highlighter**: `<mark>…</mark>` around the one sentence of a section that the reader must keep
+  (yellow in print and on the web). At most one per section; bold stays for terms.
+- **Every stored / calculated / kept / thrown-away statement is explicit**: the pictures of `K`, `Q`, `V`
+  are called data, the table "Everything that exists after one party" lists what becomes of each thing,
+  the mixture is teal because it is neither a key nor a value, and part 3 answers "were the name tags
+  not on paper from the start?".
+- The with-cache line of both charts rises (one more name tag per token); the text says so and the
+  timing chart has a second panel on a finer scale.
 
 ## How this notebook is written (Robert, 2026-12-10)
 
@@ -55,7 +83,7 @@ the other course notebooks ("What just happened?") are NOT required here. What i
 - **Every name in a code cell is introduced in the prose before the cell** (`TAG_POSITIONS`,
   `CONTENT_POSITIONS`, `K`, `Q`, `V`, `shelf_K` ...), with what it holds.
 - **Every number on a picture has an origin the reader was told about.** The toy `Q`, `K`, `V` are
-  chosen by hand, one step per list, each choice explained ("the 2 in the question of *sat* is not the
+  chosen by hand, one step per kind of vector, each choice explained ("the 2 in the question of *sat* is not the
   result of a calculation"). After that the text says plainly that everything else is calculated.
 - **Tables of scores: say what a row is and what a column is, and why they differ** (a row is made
   from a guest's question, a column from the same guest's name tag).
