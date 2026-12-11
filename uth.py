@@ -258,7 +258,7 @@ def _arrow(ax, p0, p1, color=GREY, lw=1.1, rad=0.0, scale=10, z=3):
 
 
 def show_map(here=None):
-    """The map of the whole notebook: what is in the model file, what arrives, what is made for one text, what is kept.
+    """The map of the whole text: what is in the model file, what arrives, what is made for one text, what is kept.
 
     here: None (the whole map) or "part 1" ... "part 4": the stretch of the map that this part walks through
     stays bright, the rest is faded.
@@ -352,7 +352,7 @@ def show_map(here=None):
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, edgecolor=INK, lw=1.5, linestyle=(0, (4, 3)), zorder=9))
         beside = here in ("part 1", "part 3")          # under these two frames run the arrows to the shelf
         lx, ly, va = (x1 + 0.2, y0 + 0.28, "center") if beside else ((x0 + x1) / 2, y1 + 0.12, "top")
-        ax.text(lx, ly, f"{here} of this notebook", ha="left" if beside else "center", va=va, fontsize=8.5, fontweight="bold", color=INK, zorder=10,
+        ax.text(lx, ly, f"{here} is about this stretch", ha="left" if beside else "center", va=va, fontsize=8.5, fontweight="bold", color=INK, zorder=10,
                 bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlim(-0.1, right + 0.1)
     ax.set_ylim(8.1, -0.3)
@@ -520,15 +520,15 @@ def show_tower(layers=30, heads=9, width=576):
         ax.text(7.55, y, label, ha="left", va="center", fontsize=8.5, fontweight="bold" if bold else "normal", linespacing=1.2)
 
     def layer(y, name):                                               # y: the bottom edge of the layer; the picture is read from the bottom up
-        ax.add_patch(Rectangle((1.3, y - 2.55), 9.4, 2.55, facecolor="#fafafa", edgecolor="#bdbdbd", lw=1.0, ls=(0, (4, 3)), zorder=0))
+        ax.add_patch(Rectangle((1.3, y - 2.55), 8.4, 2.55, facecolor="#fafafa", edgecolor="#bdbdbd", lw=1.0, ls=(0, (4, 3)), zorder=0))
         ax.text(1.92, y - 1.27, name, ha="center", va="center", rotation=90, fontsize=8.5, color="#6b6b6b", fontweight="bold")
         _box(ax, 2.55, y - 1.05, 6.9, 0.85, None)
         for h in range(heads):
             cx = 3.1 + h * (5.8 / (heads - 1))
             ax.add_patch(plt.Circle((cx, y - 0.62), 0.13, facecolor=Q, edgecolor="none", zorder=4))      # one head = one question of its own
-        ax.text(9.6, y - 0.62, f"attention: {heads} parties side by side (heads)", ha="left", va="center", fontsize=8.5)
+        ax.text(9.95, y - 0.62, f"attention: {heads} parties side by side (heads)", ha="left", va="center", fontsize=8.5)
         _box(ax, 2.55, y - 2.3, 6.9, 0.85, "neurons", size=8.5)
-        ax.text(9.6, y - 1.87, "neurons: every guest on its own", ha="left", va="center", fontsize=8.5)
+        ax.text(9.95, y - 1.87, "neurons: every guest on its own", ha="left", va="center", fontsize=8.5)
         _arrow(ax, (6.0, y + 0.02), (6.0, y - 0.18), color=INK, scale=8)
         _arrow(ax, (6.0, y - 1.08), (6.0, y - 1.42), color=INK, scale=8)
         _arrow(ax, (6.0, y - 2.33), (6.0, y - 2.75), color=INK, scale=8)
@@ -545,7 +545,7 @@ def show_tower(layers=30, heads=9, width=576):
     _box(ax, 3.9, 0.15, 4.2, 0.8, "choice of the next token", size=8.5)
     ax.annotate("", xy=(0.55, 0.4), xytext=(0.55, 9.75), arrowprops=dict(arrowstyle="-|>", color=GREY, lw=1.2))
     ax.text(0.3, 5.0, "the way of one guest: from the bottom to the top", ha="center", va="center", rotation=90, fontsize=8.5, color="#6b6b6b")
-    ax.set_xlim(-0.1, 18.4)
+    ax.set_xlim(-0.1, 18.7)
     ax.set_ylim(10.1, 0.0)
     ax.set_aspect("equal")
     ax.axis("off")
@@ -555,7 +555,7 @@ def show_tower(layers=30, heads=9, width=576):
 def show_shared_tags(heads=9, sets=3):
     """Grouped-query attention: several parties share one set of name tags and contents, each party keeps its own questions."""
     per = heads // sets
-    fig, axes = plt.subplots(2, 1, figsize=(10.4, 4.6))
+    fig, axes = plt.subplots(2, 1, figsize=(7.4, 5.0))
     for ax, shared in zip(axes, (False, True)):
         n_sets = sets if shared else heads
         for h in range(heads):
@@ -567,18 +567,18 @@ def show_shared_tags(heads=9, sets=3):
             x = s * (per * 1.6 if shared else 1.6)
             ax.add_patch(Rectangle((x, 1.05), w, 0.62, facecolor=_tint(K, 0.6), edgecolor="white"))
             ax.add_patch(Rectangle((x, 1.75), w, 0.62, facecolor=_tint(V, 0.6), edgecolor="white"))
-            ax.text(x + w / 2, 1.36, "name tags", ha="center", va="center", fontsize=8)
-            ax.text(x + w / 2, 2.06, "contents", ha="center", va="center", fontsize=8)
+            ax.text(x + w / 2, 1.36, "name tags", ha="center", va="center", fontsize=8 if shared else 7.4)
+            ax.text(x + w / 2, 2.06, "contents", ha="center", va="center", fontsize=8 if shared else 7.4)
             for h in range(per if shared else 1):
                 hx = (s * per + h) * 1.6 + 0.65 if shared else x + 0.65
                 ax.plot([hx, hx], [0.64, 1.03], color=GREY, lw=0.9)
         ax.add_patch(Rectangle((-0.15, 0.93), heads * 1.6 + 0.0, 1.56, fill=False, edgecolor=OUT, lw=1.6))
-        ax.text(heads * 1.6 + 0.15, 0.31, "the questions: asked, not kept", ha="left", va="center", fontsize=8.5, color=Q)
-        ax.text(heads * 1.6 + 0.15, 1.71, f"ON THE SHELF:\n{n_sets} sets of name tags and contents", ha="left", va="center", fontsize=8.5, fontweight="bold")
+        ax.text(-0.15, -0.22, "every party asks its own questions (Q): asked, not kept", ha="left", va="bottom", fontsize=8.5, color=Q)
+        ax.text(-0.15, 2.68, f"ON THE SHELF: {n_sets} sets of name tags (K) and contents (V)", ha="left", va="top", fontsize=8.5, fontweight="bold")
         ax.set_title(f"{sets} parties share one set: {heads} parties, {sets} sets" if shared else f"Every party with its own name tags and contents: {heads} parties, {heads} sets",
                      loc="left", fontsize=10)
-        ax.set_xlim(-0.3, heads * 1.6 + 6.2)
-        ax.set_ylim(2.6, -0.1)
+        ax.set_xlim(-0.3, heads * 1.6 + 0.0)
+        ax.set_ylim(3.15, -0.75)
         ax.set_aspect("equal")
         ax.axis("off")
     plt.tight_layout()
@@ -637,6 +637,58 @@ def show_mix(tokens, shares, Vm, dims_v=None, asker=None):
     ax.text(2.0, n + 1.4, f"what '{tokens[asker if asker is not None else n - 1]}' takes away", ha="right", va="center", color=OUT, fontweight="bold")
     ax.set_xlim(-4.4, 2.2 + d + 0.3)
     ax.set_ylim(n + 2.1, -0.75)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    plt.show()
+
+
+def show_after_deal(guest="sat"):
+    """What becomes of a mixture in a real model: it is added to the vector of the guest (upper row), the neurons work
+    on the updated vector, and the next layer makes a new question, a new name tag and a new content out of it (lower row)."""
+    fig, ax = plt.subplots(figsize=(7.0, 2.75))
+    c, k = 0.3, 8
+    w = k * c
+    y1, y2 = 1.15, 3.95
+    x_vec, x_mix, x_new = 0.6, 4.5, 8.7
+
+    def updated(x, y):                                                # the updated vector: the old vector with the mixture inside it
+        _strip(ax, x, y, k, WORK, c, seed=1)
+        for j in range(k):
+            ax.add_patch(Rectangle((x + j * c + 0.085, y - c / 2 + 0.085), c - 0.17, c - 0.17, facecolor=_tint(OUT, 0.85), edgecolor="none", zorder=3))
+
+    def label(x, y, lines, color=INK, bold=False):
+        ax.text(x + w / 2, y - 0.42, lines, ha="center", va="bottom", fontsize=8.5, color=color, fontweight="bold" if bold else "normal", linespacing=1.2)
+
+    def step(x, y, n, text, ha="center"):
+        ax.text(x, y, f"{n}  {text}", ha=ha, va="top", fontsize=8, color="#6b6b6b", linespacing=1.2)
+
+    # upper row: the vector + the mixture = the updated vector
+    _strip(ax, x_vec, y1, k, WORK, c, seed=1)
+    label(x_vec, y1, f"the vector of '{guest}'\nas it came to the party")
+    ax.text((x_vec + w + x_mix) / 2, y1, "+", ha="center", va="center", fontsize=14)
+    _strip(ax, x_mix, y1, k, OUT, c, seed=5)
+    label(x_mix, y1, f"the mixture:\nwhat '{guest}' heard", color=OUT, bold=True)
+    ax.text((x_mix + w + x_new) / 2, y1, "=", ha="center", va="center", fontsize=14)
+    updated(x_new, y1)
+    label(x_new, y1, f"the updated vector of '{guest}':\nwhat it was + what it heard")
+    step((x_vec + w + x_mix) / 2, y1 + 0.5, 1, "added,\nposition by position")
+
+    # lower row: the updated vector -> the neurons -> the three matrices of the next layer -> a new question, name tag, content
+    updated(x_vec, y2)
+    label(x_vec, y2, "the updated vector")
+    _arrow(ax, (x_vec + w + 0.2, y2), (3.85, y2), color=INK)
+    _box(ax, 3.9, y2 - 0.45, 1.8, 0.9, "neurons", size=8.5)
+    _arrow(ax, (5.8, y2), (6.45, y2), color=INK)
+    _box(ax, 6.5, y2 - 0.45, 2.8, 0.9, "three matrices\nof the next layer", size=8)
+    for dy, color, name in ((-0.75, Q, "a new question"), (0.0, K, "a new name tag"), (0.75, V, "a new content")):
+        _arrow(ax, (9.4, y2 + dy * 0.35), (10.0, y2 + dy), color=GREY, scale=8)
+        _strip(ax, 10.1, y2 + dy, 4, color, c, seed=3)
+        ax.text(11.5, y2 + dy, name, ha="left", va="center", fontsize=8.5, color=color, fontweight="bold")
+    step(4.8, y2 + 0.6, 2, "the neurons\nwork on it")
+    step(7.9, y2 + 0.6, 3, "the next party\nstarts from it")
+
+    ax.set_xlim(-0.3, 13.7)
+    ax.set_ylim(5.45, -0.05)
     ax.set_aspect("equal")
     ax.axis("off")
     plt.show()

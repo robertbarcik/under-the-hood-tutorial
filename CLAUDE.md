@@ -23,8 +23,8 @@ materialy_pre_studenta (shared)/notebooks/` with `EN - English`, `CZ - Čeština
 ## Three forms of one text (Robert, 2026-12-10)
 
 1. **The print PDF is the main product.** Everybody in the room gets it on paper and the session walks
-   through it: a cover, the inside of the cover (how to read, the colours, the "one in twenty thousand"
-   estimate with its calculation, the AI notice), prose, pictures, only the code that teaches, pencil
+   through it: a cover, the inside of the cover (the cocktail party in two paragraphs, how to read, the
+   colours, the AI notice), prose, pictures, only the code that teaches, pencil
    exercises, an answer page. It is set for duplex printing with the binding on the left (inner margin
    26 mm, outer 14 mm, mirrored on even pages).
    `1_KV_Cache_booklet.pdf` here, the Czech and Slovak ones in `translations/<lang>/`; all three go to
@@ -71,6 +71,32 @@ in front of the reader. Do not remove any of it when editing.
   not on paper from the start?".
 - The with-cache line of both charts rises (one more name tag per token); the text says so and the
   timing chart has a second panel on a finer scale.
+
+## What the last read before printing changed (Robert, 2026-12-11, third round)
+
+- **The text opens with the cocktail party itself.** The first two paragraphs of the title cell say where
+  the picture comes from (the course treats attention only briefly) and retell the party in a few
+  sentences, for a reader of the public page who never saw the course. In print `build_booklet.py`
+  moves exactly these two paragraphs to the inside of the cover (`INTRO_ON_INSIDE`; it stops if the
+  first one does not mention the cocktail party). The "one in twenty thousand" estimate is gone from
+  every edition; do not bring it back.
+- **Headings are "Part 1. …" to "Part 6. …"** (SK "Časť 1.", CZ "Část 1."), because the text refers to
+  "part 3". `PLACE` in `build_booklet.py` anchors on these headings.
+- **The prose never says "this notebook"**: the same sentences are printed. It says "this text",
+  "here", "the pictures that follow". Only the Setup cell (not printed) and the "how to read" note of
+  the booklet name the notebook.
+- **Technical names keep coming back.** Parts 4 to 6 and the closing list repeat "(key, K)", "(value,
+  V)", "(queries, Q)" next to name tags, contents and questions, and parts 5 and 6 start with one
+  sentence that says what the shelf holds. Nobody reads this in one sitting.
+- **What happens to the mixture** has its own picture (`uth.show_after_deal`): added to the vector of
+  the guest, worked on by the neurons, the next party starts from the result.
+- **"Share the name tags"** goes: the two numbers that do not fit (9 heads, 3 sets), the plain design
+  without any saving, the saving, why the questions stay separate, why three parties with the same
+  name tags are not three copies.
+- **A picture is drawn at the width it is printed.** The text block is about 6.7 in wide and pictures
+  print at 0.85; a figure wider than about 7.4 in is scaled down and its 8 pt labels become
+  unreadable. Notes go above or below the drawing, not into a column on its right.
+- "What you take with you" starts on a new page in print (heading, table and list stay together).
 
 ## How this notebook is written (Robert, 2026-12-10)
 
